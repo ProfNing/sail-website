@@ -76,7 +76,7 @@
   function textOf(obj, lang) {
     if (!obj) return "";
     if (typeof obj === "string") return obj;
-    return obj[lang] || obj.en || obj.zh || obj.ko || "";
+    return obj[lang] || obj.en || obj.zh || obj.ko || obj.es || "";
   }
 
   function renderList(lang) {

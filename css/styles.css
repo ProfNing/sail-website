@@ -81,6 +81,11 @@ body.lang-ko {
   font-family: "Noto Sans KR", "Outfit", sans-serif;
 }
 
+.lang-es body,
+body.lang-es {
+  font-family: "Outfit", "Noto Sans", sans-serif;
+}
+
 /* —— Nav —— */
 .site-header {
   position: sticky;
@@ -171,9 +176,18 @@ body.lang-ko {
   line-height: 1;
 }
 
+.brand__es {
+  font-family: var(--font-display, "Fraunces", Georgia, serif);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
 .brand__sail[aria-current="page"],
 .brand__qi[aria-current="page"],
-.brand__ko[aria-current="page"] {
+.brand__ko[aria-current="page"],
+.brand__es[aria-current="page"] {
   color: var(--sus);
 }
 

@@ -3,7 +3,7 @@
 Build a public daily digest from collected feeds (no AI API key).
 
 - Collects RSS headlines
-- Writes an extractive summary article in EN / 中文 / 한국어
+- Writes an extractive summary article in EN / 中文 / 한국어 / Español
 - Registers it in js/i18n.js
 - Locally: also writes a private 小红书 Chinese draft (gitignored)
 
@@ -81,6 +81,18 @@ LABELS = {
         "edu": "학습",
         "more": "원문 보기",
         "empty": "이 날짜에 수집된 헤드라인이 없습니다.",
+    },
+    "es": {
+        "title": "Resumen diario SAIL — {when}",
+        "excerpt": "Recopilación de fuentes públicas de hoy: {n} titulares — {ai} IA, {sus} sostenibilidad, {edu} aprendizaje.",
+        "intro": "Un resumen automático de titulares que SAIL recopiló de fuentes públicas. Cada ítem enlaza a la fuente original.",
+        "glance": "De un vistazo",
+        "ai": "Inteligencia artificial",
+        "ai_sus": "IA para la sostenibilidad",
+        "sus": "Sostenibilidad",
+        "edu": "Aprendizaje",
+        "more": "Leer original",
+        "empty": "No se recopilaron titulares para este día.",
     },
 }
 
@@ -198,18 +210,18 @@ def _cjk_ratio(s: str) -> float:
 
 
 def assert_translations_ok(items: list[dict], translated: dict) -> None:
-    """Fail the job if ZH/KO headlines mostly fell back to English (e.g. gtx 429)."""
+    """Fail the job if ZH/KO/ES headlines mostly fell back to English (e.g. gtx 429)."""
     titles = [it.get("title") or "" for it in items if it.get("title")]
     if not titles:
         return
-    for lang, label in (("zh", "Chinese"), ("ko", "Korean")):
+    for lang, label in (("zh", "Chinese"), ("ko", "Korean"), ("es", "Spanish")):
         same = 0
         weak = 0
         for t in titles:
             out = translated.get((t, lang), t)
             if out.strip() == t.strip():
                 same += 1
-            elif _cjk_ratio(out) < 0.15:
+            elif lang in ("zh", "ko") and _cjk_ratio(out) < 0.15:
                 weak += 1
         bad = same + weak
         if bad > max(1, len(titles) // 3):
@@ -233,16 +245,41 @@ def bucket_for(item: dict) -> str:
 
 
 def format_when(d: date, lang: str) -> str:
-    """Human date with weekday, used in digest titles (EN / 中文 / 한국어)."""
+    """Human date with weekday, used in digest titles (EN / 中文 / 한국어 / Español)."""
     # date.weekday(): Monday=0 … Sunday=6
     zh_wd = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")[d.weekday()]
     ko_wd = ("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")[
         d.weekday()
     ]
+    es_wd = (
+        "lunes",
+        "martes",
+        "miércoles",
+        "jueves",
+        "viernes",
+        "sábado",
+        "domingo",
+    )[d.weekday()]
+    es_mo = (
+        "enero",
+        "febrero",
+        "marzo",
+        "abril",
+        "mayo",
+        "junio",
+        "julio",
+        "agosto",
+        "septiembre",
+        "octubre",
+        "noviembre",
+        "diciembre",
+    )[d.month - 1]
     if lang == "zh":
         return f"{d.year}年{d.month}月{d.day}日（{zh_wd}）"
     if lang == "ko":
         return f"{d.year}년 {d.month}월 {d.day}일 ({ko_wd})"
+    if lang == "es":
+        return f"{es_wd}, {d.day} de {es_mo} de {d.year}"
     # Monday, August 24, 2026
     return d.strftime("%A, %B %d, %Y").replace(" 0", " ")
 
@@ -434,6 +471,7 @@ def render_article(day: date, titles: dict, excerpts: dict, bodies: dict) -> str
         <a class="brand__sail" href="../index.html?lang=en" lang="en">SAIL</a>
         <a class="brand__qi" href="../index.html?lang=zh" lang="zh-Hans">启航</a>
         <a class="brand__ko" href="../index.html?lang=ko" lang="ko">출항</a>
+        <a class="brand__es" href="../index.html?lang=es" lang="es">Zarpar</a>
       </div>
       <button class="menu-toggle" type="button" aria-expanded="false" data-i18n-aria="nav.menu" aria-label="Menu">
         <span></span><span></span><span></span>
@@ -447,6 +485,7 @@ def render_article(day: date, titles: dict, excerpts: dict, bodies: dict) -> str
           <button type="button" data-lang="zh">中文</button>
           <button type="button" data-lang="en">EN</button>
           <button type="button" data-lang="ko">한국어</button>
+          <button type="button" data-lang="es">ES</button>
         </div>
       </nav>
     </div>
@@ -469,6 +508,10 @@ def render_article(day: date, titles: dict, excerpts: dict, bodies: dict) -> str
           <h1 class="display">{html.escape(titles['ko'])}</h1>
           <p class="dek">{html.escape(excerpts['ko'])}</p>
         </div>
+        <div data-lang-panel="es" hidden>
+          <h1 class="display">{html.escape(titles['es'])}</h1>
+          <p class="dek">{html.escape(excerpts['es'])}</p>
+        </div>
 
         <div class="article-meta">
           <span>{slug_date}</span>
@@ -489,6 +532,10 @@ def render_article(day: date, titles: dict, excerpts: dict, bodies: dict) -> str
 
       <div class="prose" data-lang-panel="ko" hidden>
 {bodies['ko']}
+      </div>
+
+      <div class="prose" data-lang-panel="es" hidden>
+{bodies['es']}
       </div>
     </article>
   </main>
@@ -564,11 +611,13 @@ def upsert_catalog(day: date, titles: dict, excerpts: dict) -> None:
       en: {js_str(titles["en"])},
       zh: {js_str(titles["zh"])},
       ko: {js_str(titles["ko"])},
+      es: {js_str(titles["es"])},
     }},
     excerpt: {{
       en: {js_str(excerpts["en"])},
       zh: {js_str(excerpts["zh"])},
       ko: {js_str(excerpts["ko"])},
+      es: {js_str(excerpts["es"])},
     }},
   }}"""
 
@@ -647,9 +696,11 @@ def main() -> None:
     for text in unique_texts:
         translated[(text, "en")] = text
         translated[(text, "zh")] = translate_text(text, "zh", source="en")
-        time.sleep(0.55)
+        time.sleep(0.45)
         translated[(text, "ko")] = translate_text(text, "ko", source="en")
-        time.sleep(0.55)
+        time.sleep(0.45)
+        translated[(text, "es")] = translate_text(text, "es", source="en")
+        time.sleep(0.45)
 
     assert_translations_ok(digest_items, translated)
 
@@ -658,7 +709,7 @@ def main() -> None:
     titles = {}
     excerpts = {}
     bodies = {}
-    for lang in ("en", "zh", "ko"):
+    for lang in ("en", "zh", "ko", "es"):
         titles[lang], excerpts[lang], bodies[lang] = build_lang_html(items, day, lang, translated)
 
     # For zh/ko titles/excerpts that are templates, also translate English templates if needed

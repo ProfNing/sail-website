@@ -1,4 +1,4 @@
-/* SAIL — i18n strings (en / zh / ko) */
+/* SAIL — i18n strings (en / zh / ko / es) */
 window.WEAVE_I18N = {
   en: {
     meta: {
@@ -291,6 +291,104 @@ window.WEAVE_I18N = {
       minRead: "분 소요",
       backArticles: "← 모든 글",
       topics: "주제",
+    },
+  },
+
+  es: {
+    meta: {
+      siteName: "SAIL 启航",
+      tagline: "Sostenibilidad · IA · Aprendizaje",
+    },
+    nav: {
+      home: "Inicio",
+      articles: "Artículos",
+      ai: "IA",
+      sustainability: "Sostenibilidad",
+      education: "Aprendizaje",
+      practice: "Práctica",
+      about: "Acerca de",
+      collected: "Recopilado",
+      menu: "Menú",
+    },
+    hero: {
+      brandNote: "Sostenibilidad · IA · Aprendizaje",
+      brand: "SAIL 启航",
+      ctaArticles: "Artículos",
+      ctaPractice: "Práctica semanal",
+      ctaAbout: "Acerca de",
+      pillarAi: "Inteligencia artificial",
+    },
+    learn: {
+      title: "Práctica semanal",
+      eyebrow: "Alfabetización en IA",
+      lead: "Convierte el resumen SAIL de esta semana en una práctica breve: tres ideas, cinco preguntas, un prompt ético. El progreso se guarda en este dispositivo.",
+      empty: "Aún no hay módulos.",
+      start: "Empezar módulo",
+      continue: "Continuar",
+      completed: "Completado",
+      insights: "Tres ideas",
+      quiz: "Comprueba tu razonamiento",
+      ethics: "Prompt ético",
+      reflect: "Tu reflexión (opcional, solo en este dispositivo)",
+      reflectSave: "Guardar reflexión",
+      reflectSaved: "Guardado en este dispositivo",
+      submit: "Comprobar respuestas",
+      score: "Puntuación",
+      digestLink: "Resumen fuente",
+      skills: "Habilidades",
+      sdgs: "ODS",
+      back: "← Toda la práctica",
+      minutes: "min",
+    },
+    latest: {
+      eyebrow: "Lo último",
+      title: "Artículos",
+      viewAll: "Todos los artículos",
+    },
+    collected: {
+      eyebrow: "De la web",
+      title: "Recopilado",
+      viewAll: "Todo lo recopilado",
+      lead: "Titulares reunidos automáticamente de fuentes de confianza. Los enlaces abren el artículo original.",
+      source: "Fuente",
+      empty: "Aún no hay elementos. Ejecuta el recolector o espera la actualización diaria.",
+      updated: "Actualizado",
+    },
+    articlesPage: {
+      title: "Artículos",
+      all: "Todos",
+      topics: "Temas",
+    },
+    about: {
+      title: "Acerca de",
+      p1: "Sostenibilidad, IA y Aprendizaje.",
+      sideTitle: "Temas",
+      sideAi: "IA",
+      sideSus: "Sostenibilidad",
+      sideEdu: "Aprendizaje",
+    },
+    topics: {
+      ai: {
+        badge: "IA",
+        title: "IA",
+        related: "Ver también",
+      },
+      sus: {
+        badge: "Sostenibilidad",
+        title: "Sostenibilidad",
+        related: "Ver también",
+      },
+      edu: {
+        badge: "Aprendizaje",
+        title: "Aprendizaje",
+        related: "Ver también",
+      },
+    },
+    common: {
+      read: "Leer",
+      minRead: "min de lectura",
+      backArticles: "← Todos los artículos",
+      topics: "Temas",
     },
   },
 };

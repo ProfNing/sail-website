@@ -1,5 +1,5 @@
 (function () {
-  const SUPPORTED = ["en", "zh", "ko"];
+  const SUPPORTED = ["en", "zh", "ko", "es"];
   const STORAGE_KEY = "weave-lang";
 
   function detectLang() {
@@ -14,6 +14,7 @@
     const nav = (navigator.language || "en").toLowerCase();
     if (nav.startsWith("zh")) return "zh";
     if (nav.startsWith("ko")) return "ko";
+    if (nav.startsWith("es")) return "es";
     return "en";
   }
 
@@ -21,8 +22,14 @@
     const raw = (document.documentElement.lang || "").toLowerCase();
     if (raw.startsWith("zh")) return "zh";
     if (raw.startsWith("ko")) return "ko";
+    if (raw.startsWith("es")) return "es";
     if (SUPPORTED.includes(raw)) return raw;
     return detectLang();
+  }
+
+  function pickLangText(obj, lang) {
+    if (!obj || typeof obj !== "object") return "";
+    return obj[lang] || obj.en || obj.zh || obj.ko || obj.es || "";
   }
 
   function t(path, lang) {
@@ -37,9 +44,10 @@
   }
 
   function applyStaticI18n(lang) {
-    document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+    document.documentElement.lang =
+      lang === "zh" ? "zh-Hans" : lang === "es" ? "es" : lang;
     document.documentElement.dataset.lang = lang;
-    document.body.classList.remove("lang-en", "lang-zh", "lang-ko");
+    document.body.classList.remove("lang-en", "lang-zh", "lang-ko", "lang-es");
     document.body.classList.add("lang-" + lang);
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -64,20 +72,32 @@
       document.title = page ? page + " · " + site : site;
     }
 
+    // Group sibling language panels; fall back to English if this lang is missing
+    // (older digests may not have Spanish bodies yet).
+    const byParent = new Map();
     document.querySelectorAll("[data-lang-panel]").forEach((panel) => {
-      const panelLang = panel.getAttribute("data-lang-panel");
-      panel.hidden = panelLang !== lang;
+      const parent = panel.parentElement || document.body;
+      if (!byParent.has(parent)) byParent.set(parent, []);
+      byParent.get(parent).push(panel);
+    });
+    byParent.forEach((panels) => {
+      let match = panels.find((p) => p.getAttribute("data-lang-panel") === lang);
+      if (!match) match = panels.find((p) => p.getAttribute("data-lang-panel") === "en");
+      panels.forEach((p) => {
+        p.hidden = p !== match;
+      });
     });
 
     document.querySelectorAll(".lang-switch button").forEach((btn) => {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
     });
 
-    document.querySelectorAll(".brand [data-lang-link], .brand__sail, .brand__qi, .brand__ko").forEach((el) => {
+    document.querySelectorAll(".brand__sail, .brand__qi, .brand__ko, .brand__es").forEach((el) => {
       const linkLang =
         el.classList.contains("brand__sail") ? "en" :
         el.classList.contains("brand__qi") ? "zh" :
-        el.classList.contains("brand__ko") ? "ko" : null;
+        el.classList.contains("brand__ko") ? "ko" :
+        el.classList.contains("brand__es") ? "es" : null;
       if (!linkLang) return;
       el.setAttribute("aria-current", linkLang === lang ? "page" : "false");
     });
@@ -98,7 +118,11 @@
 
   function formatDate(iso, lang) {
     try {
-      const locale = lang === "zh" ? "zh-CN" : lang === "ko" ? "ko-KR" : "en-US";
+      const locale =
+        lang === "zh" ? "zh-CN" :
+        lang === "ko" ? "ko-KR" :
+        lang === "es" ? "es-ES" :
+        "en-US";
       return new Intl.DateTimeFormat(locale, {
         weekday: "short",
         year: "numeric",
@@ -122,8 +146,8 @@
           <a class="article-item" href="${prefix}${a.href}">
             <span class="article-item__meta">${formatDate(a.date, lang)}</span>
             <span>
-              <h3>${a.title[lang]}</h3>
-              <p>${a.excerpt[lang]}</p>
+              <h3>${pickLangText(a.title, lang)}</h3>
+              <p>${pickLangText(a.excerpt, lang)}</p>
               <span class="tags">${tags}</span>
             </span>
             <span class="article-item__arrow" aria-hidden="true">→</span>
