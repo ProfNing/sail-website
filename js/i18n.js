@@ -396,6 +396,25 @@ window.WEAVE_I18N = {
 /* Article catalog — multilingual bodies live on article pages via [data-lang] blocks */
 window.WEAVE_ARTICLES = [
   {
+    id: "digest-2026-12-09",
+    href: "digest-2026-12-09.html",
+    date: "2026-12-09",
+    minutes: 4,
+    topics: ["ai", "sus", "edu"],
+    title: {
+      en: "SAIL Daily Digest — Wednesday, December 9, 2026",
+      zh: "SAIL 每日简报 — 2026年12月9日（周三）",
+      ko: "SAIL 일일 요약 — 2026년 12월 9일 (수요일)",
+      es: "Resumen diario SAIL — miércoles, 9 de diciembre de 2026",
+    },
+    excerpt: {
+      en: "Today’s public-source roundup: 12 headlines — 7 AI, 2 sustainability, 6 learning.",
+      zh: "今日公开来源速览：共 12 条——人工智能 7、可持续 2、学习 6。",
+      ko: "오늘 공개 출처 모음: 헤드라인 12건 — AI 7, 지속가능성 2, 학습 6.",
+      es: "Recopilación de fuentes públicas de hoy: 12 titulares — 7 IA, 2 sostenibilidad, 6 aprendizaje.",
+    },
+  },
+  {
     id: "digest-2026-12-08",
     href: "digest-2026-12-08.html",
     date: "2026-12-08",
